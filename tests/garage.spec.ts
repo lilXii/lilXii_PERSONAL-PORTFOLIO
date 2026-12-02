@@ -62,6 +62,9 @@ test('direct routes, persistent language, history, unknown routes and keyboard f
 });
 
 test('rapid route changes settle on the last selection, orbit and transitions stay outside models', async ({ page }) => {
+  // CI uses software WebGL; the 80 pointer steps can exceed a minute of rendering.
+  // Keep every collision and camera-bound assertion, with a bounded CI-only budget.
+  if (process.env.CI) test.setTimeout(180000);
   await ready(page);
   const scene = await page.getByTestId('scene').boundingBox();
   for (const [dx, dy] of [[500, 0], [-800, 100], [500, -400], [800, 900]]) {
