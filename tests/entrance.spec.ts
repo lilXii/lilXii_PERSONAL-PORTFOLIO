@@ -35,7 +35,7 @@ test('closed entrance hides the room from the first frame, then reveals larger c
   await expect.poll(() => page.evaluate(() => window.__garage?.().intro)).toBe(false);
   await expect(page.locator('.scene-label, .object-tooltip')).toHaveCount(0);
   await page.setViewportSize({ width: 914, height: 883 });
-  await expect(page.locator('#hero-title')).toHaveText('AI · XR& UX.');
+  await expect(page.locator('#hero-title')).toHaveText('ChenShi Liu · lilXii — AI · XR& UX.');
   await page.screenshot({ path: 'output/preview/desktop-hover-idle-en.png', fullPage: true });
   const scene = (await page.getByTestId('scene').boundingBox())!;
   const objects = await page.evaluate(() => window.__garage!().objectScreens);
@@ -47,21 +47,21 @@ test('closed entrance hides the room from the first frame, then reveals larger c
     await page.mouse.move(10, 10);
     await expect(page.locator('.object-tooltip')).toHaveCount(0);
   }
-  await page.getByRole('button', { name: 'Switch to Chinese', exact: true }).click();
-  await expect(page.locator('#hero-title')).toHaveText('AI · XR& UX.');
+  await page.getByRole('link', { name: 'Switch to Chinese', exact: true }).click();
+  await expect(page.locator('#hero-title')).toHaveText('劉宸希 · lilXii — AI · XR& UX.');
   await page.screenshot({ path: 'output/preview/desktop-hover-idle-zh.png', fullPage: true });
   const arcade = objects.find(object => object.id === 'arcade-01')!;
   await page.mouse.move(scene.x + arcade.x, scene.y + arcade.y);
   await expect(page.locator('.object-tooltip')).toContainText('互動開發');
   await page.screenshot({ path: 'output/preview/desktop-hover-active.png', fullPage: true });
-  await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
+  await page.getByRole('link', { name: 'Switch to English', exact: true }).click();
   await page.mouse.click(scene.x + arcade.x, scene.y + arcade.y);
   await expect(page.locator('#panel-title')).toHaveText('Interactive Development.');
   await page.getByRole('button', { name: 'Close panel', exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.__garage?.().transitioning)).toBe(false);
   expect(await page.evaluate(() => window.__garage!().entrance.visible)).toBe(false);
   // The ordinary object directory remains a keyboard entry point without floating buttons.
-  const keyboardEntry = page.locator('.object-index').getByRole('button', { name: /04.*User Research/ });
+  const keyboardEntry = page.locator('.object-index').getByRole('link', { name: /04.*User Research/ });
   await keyboardEntry.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#panel-title')).toHaveText('User Research & Analysis.');

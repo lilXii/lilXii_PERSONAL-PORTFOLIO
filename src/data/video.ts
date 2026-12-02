@@ -118,8 +118,12 @@ export const productionCredits: CreditGroup[] = [
   ] },
 ];
 export type Film = { id: string; title: string; kind: Localized; note?: Localized; role: Localized | null; year: string | null; image: string | null; url: string | null; linkLabel?: Localized };
-export const reels: Film[] = [
-  { id: 'fsaej-2026-d4', title: '2026 FSAE-J · D4 Vlog', kind: t('Racing vlog / Reel', '車隊 Vlog／Reel'), role: t('Filming / Editing', '拍攝 / 剪輯'), year: '2026', image: 'images/reels/2026-fsaej-d4-cover.webp', url: 'https://www.instagram.com/nycu_vulpes_racing/', linkLabel: t('View Reels on Instagram', '前往 Instagram 查看 Reels') },
+export type ReelCollection = { id: string; title: Localized; role: Localized; contribution: Localized; image: string; imageAlt: Localized; url: string; linkLabel: Localized };
+export const reels: ReelCollection[] = [
+  { id: 'nycu-vulpes-racing', title: t('NYCU Vulpes Racing', '陽明交大賽車隊'), role: t('Filming / Editing', '攝影／剪輯'),
+    contribution: t('Cinematography for approximately 90% of the team’s Instagram Reels since October 2024, with editing responsibility for the vast majority of these videos.', '2024 年 10 月至今，負責車隊 Instagram 約九成 Reels 的攝影製作，並負責絕大部分作品的後期剪輯。'),
+    image: 'images/reels/2026-fsaej-d4-cover.webp', imageAlt: t('2026 FSAE-J D4 Vlog cover featuring the NYCU race car', '2026 FSAE-J D4 Vlog 封面，畫面為陽明交大賽車'),
+    url: 'https://www.instagram.com/nycu_vulpes_racing/', linkLabel: t('View Reels on Instagram', '前往 Instagram 查看 Reels') },
 ];
 export const films: Film[] = [
   { id: 'infinite-gang', title: '無限之岡', kind: t('Documentary', '紀錄片'), role: t('Cinematography', '攝影'), year: null, image: null, url: null },

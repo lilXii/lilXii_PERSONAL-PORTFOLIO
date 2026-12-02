@@ -3,6 +3,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { asset, brand, entries } from '../data/content';
+import { createPixelSign } from './pixelSign';
+import { createVRDisplay } from './vrDisplay';
 
 export type Quality = 'auto' | 'high' | 'low';
 type Vec = [number, number, number];
@@ -146,8 +148,10 @@ export class Garage {
     this.box(this.wall, [0, 4.27, -4.2], [11.8, 0.035, 0.05], '#53d9ed', true);
     this.box(this.wall, [-3.3, 0.3, -4.2], [5.2, 0.04, 0.04], '#ff4da6', true);
     this.box(this.wall, [3.3, 0.3, -4.2], [5.2, 0.04, 0.04], '#53d9ed', true);
-    this.text(this.wall, brand.name, [0.7, 3.25, -4.3], 6.3, '#b7f87a', 136);
-    this.text(this.wall, brand.tagline, [0.7, 2.65, -4.3], 6.1, '#839098', 42);
+    const sign = createPixelSign(this.renderer.capabilities.getMaxAnisotropy());
+    // Mount the sign in front of the wall ribs; keep it in the orbit-aware wall group.
+    sign.position.set(0, 3.18, -4.28);
+    this.wall.add(sign);
     // Open sides and a view-dependent back wall preserve full horizontal orbit.
     for (const x of [-6.15, 6.15]) {
       this.box(this.wall, [x, 2.2, -4.15], [0.25, 4.4, 0.4], '#424854');
@@ -221,22 +225,7 @@ export class Garage {
     this.scene.add(group); this.interactive.push(group); this.collisionBoxes.push(new THREE.Box3().setFromObject(group));
   }
   private vr() {
-    const group = new THREE.Group(); group.position.set(4.45, 0, -2.35); group.scale.setScalar(1.45); group.userData.target = 'xr-lab';
-    this.box(group, [0, 0.6, 0], [1.45, 1.2, 1.1], '#1c2631');
-    this.box(group, [0, 1.23, 0], [1.5, 0.06, 1.15], '#53d9ed', true);
-    this.box(group, [0, 1.45, 0], [0.12, 0.45, 0.12], '#717b8b');
-    const head = this.box(group, [0, 1.76, 0], [0.95, 0.46, 0.52], '#d6e5e9'); head.rotation.z = -0.08;
-    this.box(group, [0, 1.75, 0.29], [0.81, 0.31, 0.06], '#151d2d');
-    this.box(group, [0, 1.62, 0.33], [0.65, 0.025, 0.015], '#53d9ed', true);
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.045, 4, 12, Math.PI), this.material('#879ca8'));
-    strap.position.set(0, 1.8, -0.14); strap.rotation.x = Math.PI / 2; group.add(strap);
-    for (const x of [-0.55, 0.55]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.024, 4, 10), this.material('#cddce3'));
-      ring.position.set(x, 1.45, 0.12); group.add(ring);
-      this.box(group, [x, 1.34, 0.12], [0.07, 0.2, 0.08], '#d8e5ec');
-    }
-    this.text(group, 'XR LAB', [0, 0.72, 0.56], 1.2, '#53d9ed', 94);
-    this.text(group, 'BEYOND THE SCREEN', [0, 0.4, 0.56], 1.2, '#7f949f', 40);
+    const group = createVRDisplay(); group.position.set(4.45, 0, -2.35); group.scale.setScalar(1.45); group.userData.target = 'xr-lab';
     this.scene.add(group); this.interactive.push(group); this.collisionBoxes.push(new THREE.Box3().setFromObject(group));
     this.glow([4.2, 0.032, -2.65], '#53d9ed', 4, 3);
   }

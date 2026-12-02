@@ -18,20 +18,21 @@ test('workbench camera loads, hovers and opens the bilingual video collection', 
   await page.screenshot({ path: 'output/preview/camera-in-garage.png', fullPage: true });
   await page.mouse.click(box.x + camera.x, box.y + camera.y);
   await expect(page.locator('#panel-title')).toHaveText('Video & Live Production.');
-  await expect(page.getByRole('heading', { name: '2026 FSAE-J · D4 Vlog', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'NYCU Vulpes Racing', exact: true })).toBeVisible();
   await expect.poll(() => page.locator('.reel-cover').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(page.locator('.project-facts')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => window.__garage!().transitioning)).toBe(false);
   expect(await page.evaluate(() => window.__garage!().collision)).toBe(false);
-  await page.getByRole('dialog').getByRole('button', { name: 'Switch to Chinese' }).click();
-  await expect(page).toHaveURL(/#\/photography$/);
+  await page.getByRole('dialog').getByRole('link', { name: 'Switch to Chinese' }).click();
+  await expect(page).toHaveURL(/\/photography\/(?:\?.*)?$/);
   await expect(page.getByRole('link', { name: '前往 Instagram 查看 Reels' })).toHaveAttribute('href', 'https://www.instagram.com/nycu_vulpes_racing/');
-  await expect(page.locator('.reel-card')).toContainText('拍攝 / 剪輯');
+  await expect(page.locator('.reel-card')).toContainText('攝影／剪輯');
   await page.screenshot({ path: 'output/preview/photography-panel.png' });
   await page.reload();
   await expect(page.locator('#panel-title')).toHaveText('影像與轉播.');
-  await expect.poll(() => page.evaluate(() => window.__garage?.().loaded), { timeout: 30000 }).toBe(3);
+  await expect(page.locator('canvas')).toHaveCount(0);
   await page.keyboard.press('Escape');
+  await expect.poll(() => page.evaluate(() => window.__garage?.().loaded), { timeout: 30000 }).toBe(3);
   await expect.poll(() => page.evaluate(() => window.__garage!().transitioning)).toBe(false);
   expect(await page.evaluate(() => window.__garage!().intro)).toBe(false);
   expect(errors).toEqual([]);
@@ -66,7 +67,7 @@ test('phone can tap the camera and reach the sixth directory entry without overf
 
 test('video tabs expose real credits without missing-media prompts or fake playable links', async ({ page }) => {
   await page.goto('/#/photography');
-  await page.getByRole('dialog').getByRole('button', { name: 'Switch to Chinese' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Switch to Chinese' }).click();
   await page.getByRole('tab', { name: '現場轉播' }).click();
   await page.locator('summary').filter({ hasText: '羽球' }).click();
   await expect(page.getByText('2023 高雄羽球大師賽（導播）', { exact: true })).toBeVisible();
@@ -82,14 +83,14 @@ test('video tabs expose real credits without missing-media prompts or fake playa
   await expect(page.locator('.film-card a, .film-card img')).toHaveCount(0);
   await expect(page.locator('.film-grid')).not.toContainText(/待補|預留/);
   await expect(page.locator('.film-card').filter({ hasText: '無限之岡' }).locator('p')).toHaveText('攝影');
-  await page.getByRole('dialog').getByRole('button', { name: 'Switch to English' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Switch to English' }).click();
   await expect(page.getByRole('tab', { name: 'Film & production' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.film-card').filter({ hasText: '不明來電' })).toContainText('Director / Editor');
   await expect(page.locator('.film-card').filter({ hasText: 'Cinematography' })).toHaveCount(2);
   await expect(page.locator('.film-grid')).not.toContainText(/to be added|pending/i);
   await page.locator('summary').filter({ hasText: 'Event films' }).click();
-  await expect(page.locator('.credit-list details[open]')).toContainText('Cinematography / Editing for all listed films');
-  await expect(page.locator('.credit-list details[open]')).toContainText('Cinematography / Editing for both productions');
+  await expect(page.locator('.video-tab-panel:not([hidden]) .credit-list details[open]')).toContainText('Cinematography / Editing for all listed films');
+  await expect(page.locator('.video-tab-panel:not([hidden]) .credit-list details[open]')).toContainText('Cinematography / Editing for both productions');
   await page.locator('summary').filter({ hasText: 'Sports reporting & aerial video' }).click();
   const aerial = page.locator('.credit-preview');
   await expect(aerial.locator('img')).toHaveAttribute('src', /aerial-basketball-poster.webp$/);

@@ -4,13 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0c10" />
-    <meta name="description" content="lilXii's portfolio: AI product strategy, XR development and UX research. Explore interactive systems, research, racing-team experience and video production." />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%lilxii-icon.svg" />
-    <title>lilXii | Portfolio</title>
+    <!--seo-head-->
+    <noscript><style>
+html:not(.is-interactive) .scene-region,html:not(.is-interactive) .scene-toolbar,html:not(.is-interactive) .viewport-meta{display:none}
+html:not(.is-interactive) .garage-page{min-height:0;height:auto;padding-top:40px}
+html:not(.is-interactive) .hero{position:relative;inset:auto;visibility:visible!important;opacity:1!important;transform:none!important}
+html:not(.is-interactive) .hero-copy{opacity:1!important;transform:none!important}
+html:not(.is-interactive) .object-index{position:relative;margin-top:40px}
+html:not(.is-interactive) .garage-page.has-panel{display:none}
+html:not(.is-interactive) .content-dialog[open]{position:relative;inset:auto;max-width:1000px;width:calc(100% - 32px);height:auto;max-height:none;margin:24px auto;animation:none;transform:none}
+html:not(.is-interactive) .content-dialog .panel-body{overflow:visible}
+html:not(.is-interactive) .content-dialog .panel-top button,html:not(.is-interactive) .share-row button,html:not(.is-interactive) .video-tabs,html:not(.is-interactive) .menu-toggle{display:none}
+html:not(.is-interactive) .video-tab-panel[hidden]{display:block}
+html:not(.is-interactive) .video-tab-panel{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+html:not(.is-interactive) .main-nav{display:flex;position:static;flex-wrap:wrap}
+html:not(.is-interactive) .site-header{height:auto;flex-wrap:wrap;gap:18px;padding-top:20px;padding-bottom:20px}
+
+.ssr-backdrop{display:none!important}</style></noscript>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>This interactive portfolio needs JavaScript. Please enable JavaScript to browse the garage and project information.</noscript>
+    <div id="root"><!--app-html--></div>
+    <!--page-data-->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

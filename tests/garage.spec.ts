@@ -34,10 +34,10 @@ test('desktop: all three GLBs render, object picking and returning do not replay
 });
 
 test('direct routes, persistent language, history, unknown routes and keyboard focus', async ({ page }) => {
-  await ready(page, '/?debug=1#/projects/arcade-01');
+  await page.goto('/?debug=1#/projects/arcade-01');
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.locator('#panel-title')).toHaveText('Interactive Development.');
-  await page.getByRole('dialog').getByRole('button', { name: 'Switch to Chinese' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Switch to Chinese' }).click();
   await expect(page).toHaveURL(/projects\/arcade-01/);
   await expect(page.locator('#panel-title')).toHaveText('互動開發.');
   await page.reload();
@@ -45,19 +45,19 @@ test('direct routes, persistent language, history, unknown routes and keyboard f
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await page.getByRole('button', { name: '看作品', exact: true }).click();
+  await page.getByRole('link', { name: '看作品', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   for (let i = 0; i < 16; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('dialog'))).toBe(true);
   }
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: '看作品', exact: true })).toBeFocused();
+  await expect(page.getByRole('link', { name: '看作品', exact: true })).toBeFocused();
   await page.goBack();
   await expect(page.locator('#panel-title')).toHaveText('作品.');
   await page.goto('/#/projects/unknown');
   await expect(page.locator('#panel-title')).toHaveText('找不到這個展示區.');
-  await page.getByRole('button', { name: '瀏覽作品', exact: true }).click();
+  await page.getByRole('link', { name: '瀏覽作品', exact: true }).click();
   await expect(page.locator('#panel-title')).toHaveText('作品.');
 });
 
@@ -115,9 +115,9 @@ test('mobile retains 3D, touch gestures, navigation and readable panels without 
   expect(await page.evaluate(() => window.__garage!().distance)).toBeLessThan(distance);
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('button', { name: 'Toggle navigation' }).tap();
-  await page.getByRole('navigation').getByRole('button', { name: 'Work', exact: true }).tap();
+  await page.getByRole('navigation').getByRole('link', { name: 'Work', exact: true }).tap();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('dialog').getByRole('button', { name: /03.*Interactive Development/ }).tap();
+  await page.getByRole('dialog').getByRole('link', { name: /03.*Interactive Development/ }).tap();
   await expect(page.locator('#panel-title')).toHaveText('Interactive Development.');
   expect(await page.evaluate(() => document.querySelector('dialog')!.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'tmp/screenshots/mobile-panel.png', fullPage: true });
@@ -128,7 +128,7 @@ test('reduced motion bypasses entrance and camera animation', async ({ page }) =
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
   await expect(page.getByRole('button', { name: 'Skip intro', exact: true })).not.toBeVisible();
-  await page.getByRole('button', { name: /01.*FORMULA STUDENT.*Team & Projects/ }).click();
+  await page.getByRole('link', { name: /01.*FORMULA STUDENT.*Team & Projects/ }).click();
   await expect(page.locator('#panel-title')).toHaveText('Racing & Project Management.');
   await expect.poll(() => page.evaluate(() => window.__garage!().transitioning)).toBe(false);
 });
@@ -137,7 +137,7 @@ test('failed GLB loading is recoverable and content stays available', async ({ p
   await page.route('**/*.glb', route => route.abort());
   await page.goto('/?debug=1');
   await expect(page.getByText('The garage needs a moment.')).toBeVisible();
-  await page.getByRole('button', { name: 'View projects', exact: true }).click();
+  await page.getByRole('link', { name: 'View projects', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Close panel', exact: true }).click();
   await page.unroute('**/*.glb');
@@ -155,7 +155,7 @@ test('WebGL unavailable keeps HTML browsing usable', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page.getByText('The garage needs a moment.')).toBeVisible();
-  await page.getByRole('navigation').getByRole('button', { name: 'Résumé' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Résumé' }).click();
   await expect(page.getByRole('link', { name: 'Download résumé' })).toHaveAttribute('download', 'ChenShi Liu.pdf');
 });
 
@@ -192,6 +192,6 @@ test('blocked localStorage does not break language switching', async ({ page }) 
   await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage unavailable'); } }); });
   await page.goto('/#/contact');
   await expect(page.locator('#panel-title')).toHaveText('Contact.');
-  await page.getByRole('dialog').getByRole('button', { name: 'Switch to Chinese' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Switch to Chinese' }).click();
   await expect(page.locator('#panel-title')).toHaveText('聯絡.');
 });

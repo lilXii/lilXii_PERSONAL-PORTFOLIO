@@ -12,12 +12,20 @@ for (const [device, viewport] of [
     page.on('pageerror', error => errors.push(error.message));
     const epoch = new Date('2026-11-18T00:00:00Z');
     await page.clock.install({ time: epoch });
-    await page.goto('/?debug=1');
-    await expect.poll(() => page.evaluate(() => window.__garage?.().loaded), { timeout: 30000 }).toBe(3);
-    // Let React's lazy import/Suspense timers finish before freezing time.
-    // Leave room for the DevTools round trip on a busy machine; 30ms can already
-    // be in the past by the time pauseAt reaches Chrome.
+    // Freeze before navigation, while no intro exists. Holding the GLBs lets
+    // React's lazy-import timers settle without racing model load / shader work.
     await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/*.glb', async route => { await gate; await route.continue(); });
+    await page.goto('/?debug=1');
+    await expect.poll(async () => {
+      await page.clock.runFor(50);
+      return page.evaluate(() => window.__garage?.().modelCount);
+    }, { timeout: 30000 }).toBe(3);
+    release();
+    await expect.poll(() => page.evaluate(() => window.__garage?.().loaded), { timeout: 30000 }).toBe(3);
+    await page.clock.runFor(100);
     const startElapsed = await page.evaluate(() => window.__garage!().entrance.elapsed!);
     expect(startElapsed).toBeLessThan(2000);
     // Sample every rendered frame, including the CSS/React change after intro.

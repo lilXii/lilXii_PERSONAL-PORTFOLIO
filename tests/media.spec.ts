@@ -36,9 +36,9 @@ test('all 30 published images are reachable in their project, profile and experi
   await page.evaluate(() => { location.hash = '/photography'; });
   await page.getByRole('tab', { name: 'Live broadcasts', exact: true }).click();
   await expect(page.locator('[data-media-id="34"]')).toBeVisible();
-  await expect(page.locator('.credit-list details')).toHaveCount(7);
-  await page.locator('.credit-list summary').filter({ hasText: 'Badminton' }).click();
-  await expect(page.locator('.credit-list details[open] li')).toHaveCount(3);
+  await expect(page.locator('.video-tab-panel:not([hidden]) .credit-list details')).toHaveCount(7);
+  await page.locator('.video-tab-panel:not([hidden]) .credit-list summary').filter({ hasText: 'Badminton' }).click();
+  await expect(page.locator('.video-tab-panel:not([hidden]) .credit-list details[open] li')).toHaveCount(3);
   await collect();
   const ids = new Set([...sources].map(src => src.match(/\/(\d{2})-[^/]+\.(?:webp|svg)$/)?.[1]).filter(Boolean));
   const expectedIds = Array.from({ length: 38 }, (_, i) => i + 1).filter(id => id < 8 || id > 15).map(id => String(id).padStart(2, '0'));
@@ -69,8 +69,8 @@ test('gallery opens full images, changes slides and closes without leaving the p
   await expect(viewer).not.toBeVisible();
   await expect(page.locator('.content-dialog')).toBeVisible();
   await expect(opener).toBeFocused();
-  await expect(page).toHaveURL(/#\/work\/ar-hud$/);
-  await page.locator('.content-dialog').getByRole('button', { name: 'Switch to Chinese' }).click();
+  await expect(page).toHaveURL(/\/work\/ar-hud\/(?:\?.*)?$/);
+  await page.locator('.content-dialog').getByRole('link', { name: 'Switch to Chinese' }).click();
   await page.getByRole('button', { name: '放大圖片：AUO AR HUD 產品示意圖', exact: true }).click();
   await expect(page.getByRole('dialog', { name: '圖片檢視器', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '關閉圖片', exact: true }).click();
@@ -91,7 +91,7 @@ test('phone galleries keep full proportions, support enlargement and recover fro
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'output/preview/media-mobile-viewer.png' });
   await viewer.getByRole('button', { name: 'Close image', exact: true }).tap();
-  await page.locator('.content-dialog').getByRole('button', { name: 'Switch to Chinese' }).tap();
+  await page.locator('.content-dialog').getByRole('link', { name: 'Switch to Chinese' }).tap();
   await page.evaluate(() => { location.hash = '/work/racing-communication'; });
   await expect(page.locator('.gallery-lead img')).toHaveAttribute('src', /37-racing-international-exchange.webp$/);
   await expect(page.locator('.gallery-lead figcaption')).toContainText('與其他國家的學校交流');
